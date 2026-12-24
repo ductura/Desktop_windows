@@ -56,7 +56,7 @@ const workflow = workflowOf(readFileSync(new URL('ci.yml', dir), 'utf8'));
 const ciOk = jobsOf(workflow)['ci-ok'];
 const script = ciOk?.steps?.find((s) => typeof s?.run === 'string' && s.run.includes('# ci-ok:begin'))?.run;
 
-// The block is a verbatim copy of ductura/.github ci-ok.yml (DAN-879); unset
+// The block is a verbatim copy of ductura/zajednicke-provjere ci-ok.yml (DAN-879); unset
 // ALLOW_SKIPPED stands for a workflow that forgot the variable.
 const run = (value, allow = '') => {
   const env = { PATH: process.env.PATH, RESULTS: value };
@@ -125,7 +125,7 @@ for (const [name, value, allow, code] of skipCases) {
   });
 }
 
-// sha256 of the run block of ductura/.github .github/workflows/ci-ok.yml at
+// sha256 of the run block of ductura/zajednicke-provjere .github/workflows/ci-ok.yml at
 // 6f392fc2c87b1473266378d94895f1273087297c (QA: git show that file and hash it).
 const CI_OK_BLOCK_SHA256 = '745e49eac5a5f871e51b02a08f29f0a101e644f6abe0cd1c5262de0b68adb8a2';
 test('ci-ok runs the exact block of the shared ci-ok.yml', () => {
@@ -212,14 +212,14 @@ test('ci.yml grants contents: read only', () => {
   assert.deepEqual(permissionProblems(workflow), []);
 });
 
-// Secret scan and dependency review are the shared ductura/.github workflows.
-const SHARED_SHA = '6f392fc2c87b1473266378d94895f1273087297c';
-test('secret-scan and dependency-review call ductura/.github at one SHA', () => {
+// Secret scan and dependency review are the shared ductura/zajednicke-provjere workflows.
+const SHARED_SHA = 'eb524c3446546441f8aa2b838c6c72b72aa0867d';
+test('secret-scan and dependency-review call ductura/zajednicke-provjere at one SHA', () => {
   const jobs = jobsOf(workflow);
   for (const name of ['secret-scan', 'dependency-review']) {
     const job = jobs[name];
     assert.ok(isMap(job), `ci.yml has ${name}`);
-    assert.equal(job.uses, `ductura/.github/.github/workflows/${name}.yml@${SHARED_SHA}`);
+    assert.equal(job.uses, `ductura/zajednicke-provjere/.github/workflows/${name}.yml@${SHARED_SHA}`);
     for (const k of ['runs-on', 'steps', 'secrets']) assert.equal(job[k], undefined, `${name} has no ${k}`);
     assert.ok(needsOf(ciOk).includes(name), `ci-ok needs ${name}`);
   }

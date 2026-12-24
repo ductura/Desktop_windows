@@ -87,18 +87,18 @@ jobs:
             | jq '.paths["/api/v1/health"].get.responses["200"].content["application/json"].schema.properties.minClientVersion.description = "changed"' > "$RUNNER_TEMP/changed.json"
           if node scripts/contract-client.mjs check "$RUNNER_TEMP/changed.json"; then echo "::error::check passed on a changed contract"; exit 1; fi
 
-  # Secret scan and dependency review are the shared ductura/.github
+  # Secret scan and dependency review are the shared ductura/zajednicke-provjere
   # workflows (DAN-879), called by full SHA; there is no tag yet.
   secret-scan:
-    uses: ductura/.github/.github/workflows/secret-scan.yml@6f392fc2c87b1473266378d94895f1273087297c # main 2026-11-16
+    uses: ductura/zajednicke-provjere/.github/workflows/secret-scan.yml@eb524c3446546441f8aa2b838c6c72b72aa0867d # main 2026-12-24
 
   dependency-review:
     if: ${{ github.event_name == 'pull_request' }}
-    uses: ductura/.github/.github/workflows/dependency-review.yml@6f392fc2c87b1473266378d94895f1273087297c # main 2026-11-16
+    uses: ductura/zajednicke-provjere/.github/workflows/dependency-review.yml@eb524c3446546441f8aa2b838c6c72b72aa0867d # main 2026-12-24
 
   # The one required status (DAN-885): green only when every job above
   # succeeded; failure, cancelled, a missing result or a skip not listed in
-  # ALLOW_SKIPPED fails it. The block is a copy of ductura/.github ci-ok.yml.
+  # ALLOW_SKIPPED fails it. The block is a copy of ductura/zajednicke-provjere ci-ok.yml.
   # A plain job, so the check is named exactly ci-ok.
   ci-ok:
     name: ci-ok
